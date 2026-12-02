@@ -114,6 +114,21 @@ h2.big{margin:0;font-weight:500;font-size:clamp(40px,6vw,88px);line-height:.95;l
 .items figure.wide .frame{aspect-ratio:auto;flex:1;min-height:0}
 @media (max-width:699px){.items{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 10px}.items .mat{padding:6px;border-radius:14px}}
 .items figure.vid .frame{aspect-ratio:9/16;background:#111}
+@media (max-width:699px){.items figure.wide .mat{display:block}.items figure.wide .frame{aspect-ratio:8/5;width:100%;height:auto;flex:none}}
+.items figure:not(.vid) .frame{cursor:zoom-in}
+/* Visor de fotos en grande: se abre al tocar una foto; se desliza foto a foto */
+.lb{position:fixed;inset:0;z-index:300;background:#0A0A0A;color:#EFEDE8;display:flex;flex-direction:column;opacity:0;pointer-events:none;transition:opacity .3s ease}
+.lb.on{opacity:1;pointer-events:auto}
+.lbTop{position:absolute;top:0;left:0;right:0;z-index:2;display:flex;justify-content:space-between;align-items:center;padding:calc(14px + env(safe-area-inset-top)) 16px 14px;font-family:'Geist Mono',monospace;font-size:12px;letter-spacing:.04em}
+.lbX{background:rgba(255,255,255,.1);color:#EFEDE8;border:0;border-radius:999px;width:44px;height:44px;font-size:20px;line-height:1;cursor:pointer}
+.lbTrack{flex:1;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.lbTrack::-webkit-scrollbar{display:none}
+.lbSlide{flex:0 0 100%;height:100%;scroll-snap-align:center;scroll-snap-stop:always;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:calc(72px + env(safe-area-inset-top)) 12px calc(24px + env(safe-area-inset-bottom));box-sizing:border-box}
+.lbSlide img{display:block;max-width:100%;max-height:100%;min-height:0;object-fit:contain;border-radius:12px}
+.lbCap{font-size:13px;color:#BDBAB3;text-align:center;font-family:'Geist Mono',monospace}
+.lbNav{position:absolute;top:50%;transform:translateY(-50%);z-index:2;background:rgba(255,255,255,.1);color:#EFEDE8;border:0;border-radius:999px;width:52px;height:52px;font-size:22px;cursor:pointer;display:none}
+.lbPrev{left:20px}.lbNext{right:20px}
+@media (hover:hover) and (min-width:700px){.lbNav{display:block}.lbNav:hover,.lbX:hover{background:rgba(255,255,255,.2)}}
 .items figure.vid video{width:100%;height:100%;object-fit:cover;display:block;background:#111}
 .items figure.vid:hover .mat{padding:12px}
 figure{margin:0;display:flex;flex-direction:column;gap:14px}
@@ -331,6 +346,12 @@ footer{padding:64px var(--pad) 40px;display:flex;flex-direction:column;gap:32px}
   </div>
 </section>
 <button class="floatBack" id="floatBack" type="button" hidden data-en="← Work">← Work</button>
+<div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="Fotos" aria-hidden="true">
+  <div class="lbTop"><span id="lbCount"></span><button class="lbX" id="lbX" type="button" aria-label="Cerrar">✕</button></div>
+  <div class="lbTrack" id="lbTrack"></div>
+  <button class="lbNav lbPrev" id="lbPrev" type="button" aria-label="Anterior">←</button>
+  <button class="lbNav lbNext" id="lbNext" type="button" aria-label="Siguiente">→</button>
+</div>
 
 <!-- ============ 02 · CONOCE A THE TACO SHOP ============ -->
 <!-- PENDIENTE: confirmar permiso del dueño para mostrar nombre y números -->
@@ -509,7 +530,10 @@ var PROYECTOS = [
     { file: "04.jpg", wide: true, when: "[Fecha]", brand: "[Empresa]", project: "[Proyecto]" },
     { file: "05.jpg", wide: true, when: "[Fecha]", brand: "[Empresa]", project: "[Proyecto]" },
     { file: "06.jpg", when: "[Fecha]", brand: "[Empresa]", project: "[Proyecto]" },
-    { file: "07.jpg", when: "[Fecha]", brand: "[Empresa]", project: "[Proyecto]" }
+    { file: "07.jpg", when: "[Fecha]", brand: "[Empresa]", project: "[Proyecto]" },
+    { file: "08.jpg", when: "[Fecha]", brand: "[Empresa]", project: "[Proyecto]" },
+    { file: "09.jpg", when: "[Fecha]", brand: "[Empresa]", project: "[Proyecto]" },
+    { file: "10.jpg", when: "[Fecha]", brand: "[Empresa]", project: "[Proyecto]" }
   ] },
   { id: "pastry", name: "Pastry", tone: ["#4A3F38","#C9B6A4"], items: [
     { file: "01.jpg", when: "[Fecha]", brand: "[Empresa]", project: "[Proyecto]" },
@@ -546,7 +570,7 @@ var PROYECTOS = [
 (function(){
   function grad(t){ return 'linear-gradient(160deg,' + t[0] + ',' + t[1] + ')'; }
   // Versión de los archivos: cámbiala cuando reemplaces una foto/video con el mismo nombre, para que el navegador no muestre la vieja
-  var V = '?v=20261104a';
+  var V = '?v=20261202a';
   // Textos entre [corchetes] son pendientes: no se muestran en la web
   function clean(s){ s = String(s || ''); return /\[/.test(s) ? '' : s; }
   function bg(src, t){ return 'url("' + src + '"), ' + grad(t); }
@@ -673,6 +697,10 @@ var PROYECTOS = [
       return '<figure' + (it._w ? ' class="wide"' : '') + '><div class="mat"><div class="frame"><div class="pic" role="img" aria-label="' + esc(it.brand + ' — ' + it.project) + '" style=\'background-image:' + bg('images/proyectos/' + c.id + '/' + it.file + V, c.tone) + '\'></div></div></div>' +
         cap(it) + '</figure>';
     }).join('');
+    // Tocar una foto la abre en grande (visor)
+    var photoList = c.items.filter(function(it){ return !it.video; });
+    var photoFigs = items.querySelectorAll('figure:not(.vid)');
+    photoFigs.forEach(function(f, i){ f.querySelector('.frame').addEventListener('click', function(){ openLb(c, photoList, i); }); });
     // Solo un video suena a la vez
     var vids = items.querySelectorAll('video');
     vids.forEach(function(v){ v.addEventListener('play', function(){ vids.forEach(function(o){ if (o !== v) o.pause(); }); }); });
@@ -680,6 +708,38 @@ var PROYECTOS = [
     document.getElementById('proyectos').scrollIntoView({ behavior: 'smooth' });
     document.getElementById('backCats').focus({ preventScroll: true });
   }
+  // ---- Visor de fotos en grande ----
+  var lb = document.getElementById('lb'), lbTrack = document.getElementById('lbTrack'), lbCount = document.getElementById('lbCount'), lbN = 0, lbLast = null;
+  function lbIdx(){ return Math.round(lbTrack.scrollLeft / Math.max(1, lbTrack.clientWidth)); }
+  function lbUpd(){ lbCount.textContent = (lbIdx() + 1) + ' / ' + lbN; }
+  function openLb(c, list, i){
+    lbLast = document.activeElement; lbN = list.length;
+    lbTrack.innerHTML = list.map(function(it){
+      var b = clean(it.brand), pr = clean(it.project), w = clean(lang === 'en' && it.whenEn ? it.whenEn : it.when);
+      var t = [w, b, pr].filter(Boolean).join(' · ');
+      return '<div class="lbSlide"><img src="images/proyectos/' + c.id + '/' + it.file + V + '" alt="' + esc(c.name) + '" decoding="async">' + (t ? '<div class="lbCap">' + esc(t) + '</div>' : '') + '</div>';
+    }).join('');
+    lb.classList.add('on'); lb.setAttribute('aria-hidden', 'false'); document.body.style.overflow = 'hidden';
+    lbTrack.scrollLeft = i * lbTrack.clientWidth; lbUpd();
+    document.getElementById('lbX').focus({ preventScroll: true });
+  }
+  function closeLb(){
+    lb.classList.remove('on'); lb.setAttribute('aria-hidden', 'true'); document.body.style.overflow = '';
+    if (lbLast && lbLast.focus) lbLast.focus({ preventScroll: true });
+  }
+  function lbGo(d){ var i = Math.max(0, Math.min(lbN - 1, lbIdx() + d)); lbTrack.scrollTo({ left: i * lbTrack.clientWidth, behavior: 'smooth' }); }
+  lbTrack.addEventListener('scroll', lbUpd, { passive: true });
+  document.getElementById('lbX').addEventListener('click', closeLb);
+  document.getElementById('lbPrev').addEventListener('click', function(){ lbGo(-1); });
+  document.getElementById('lbNext').addEventListener('click', function(){ lbGo(1); });
+  // Tocar el fondo (fuera de la foto) también cierra
+  lbTrack.addEventListener('click', function(e){ if (e.target.classList.contains('lbSlide')) closeLb(); });
+  document.addEventListener('keydown', function(e){
+    if (!lb.classList.contains('on')) return;
+    if (e.key === 'Escape') closeLb(); else if (e.key === 'ArrowRight') lbGo(1); else if (e.key === 'ArrowLeft') lbGo(-1);
+  });
+  window.addEventListener('resize', function(){ if (lb.classList.contains('on')) { var i = lbIdx(); lbTrack.scrollLeft = i * lbTrack.clientWidth; } });
+
   function closeCat(){
     items.querySelectorAll('video').forEach(function(v){ v.pause(); });
     itemView.hidden = true; catView.hidden = false;
