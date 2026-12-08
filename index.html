@@ -173,6 +173,16 @@ figcaption span{font-size:14px;color:var(--muted)}
 .floatBack{position:fixed;left:16px;top:16px;z-index:45;background:var(--ink);color:var(--paper);border:0;border-radius:999px;padding:0 18px;min-height:44px;font-family:'Geist Mono',monospace;font-size:12px;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.18)}
 
 /* ---------- CASO ---------- */
+/* Carpeta Web: resumen del proyecto antes de las capturas */
+.siteBox{background:var(--card);border-radius:24px;padding:clamp(22px,3.5vw,48px);margin-bottom:28px;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:start}
+.siteBox h3{font-size:clamp(26px,3vw,38px);font-weight:500;letter-spacing:-.02em;margin:8px 0 12px}
+.siteBox p{font-size:16px;line-height:1.55;color:#3E3E3A;margin:0 0 22px}
+.siteBox ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px}
+.siteBox li{font-size:15px;line-height:1.45;color:#3E3E3A;padding-left:18px;position:relative}
+.siteBox li::before{content:"";position:absolute;left:0;top:.6em;width:6px;height:6px;border-radius:50%;background:var(--dot)}
+.siteGo{display:inline-flex;align-items:center;gap:10px;background:var(--ink);color:var(--paper);border-radius:999px;padding:0 22px;min-height:48px;font-family:'Geist Mono',monospace;font-size:12px;letter-spacing:.04em;text-decoration:none}
+.siteGo:hover{background:#2a2a28}
+@media (max-width:760px){.siteBox{grid-template-columns:1fr}}
 .case{background:var(--card);border-radius:28px;padding:clamp(24px,4vw,56px);display:grid;grid-template-columns:minmax(240px,360px) 1fr;gap:clamp(28px,4vw,64px);align-items:start}
 .case>.right{min-width:0;display:flex;flex-direction:column}
 @media (max-width:760px){.case{grid-template-columns:1fr}.case .reel{max-width:340px;width:100%;margin:0 auto}}
@@ -337,6 +347,7 @@ footer{padding:64px var(--pad) 40px;display:flex;flex-direction:column;gap:32px}
       <div class="l"><button class="pill" id="backCats" type="button" style="align-self:flex-start" data-en="← WORK">← WORK</button><h2 class="big" id="catTitle"></h2></div>
       <span class="r" id="catCount"></span>
     </div>
+    <div class="siteBox" id="siteBox" hidden></div>
     <div class="items" id="items"></div>
     <div class="next">
       <div class="head"><div class="l"><span class="mono" data-en="KEEP LOOKING">SIGUE VIENDO</span><h3 class="nextTitle" data-en="More work">Más trabajo</h3></div>
@@ -556,6 +567,36 @@ var PROYECTOS = [
     { file: "06.jpg", when: "[Fecha]", brand: "[Cliente]", project: "[Propiedad]" },
     { file: "07.jpg", when: "[Fecha]", brand: "[Cliente]", project: "[Propiedad]" }
   ] },
+  // Web: cada página que hacemos. "site" = resumen + botón para visitarla. Las fotos son capturas de la página.
+  { id: "web", name: "Web", tone: ["#0B1A2C","#8C99A6"],
+    site: {
+      name: "Mariscoz Márquez", url: "https://mariscozmarquez.com", label: "mariscozmarquez.com",
+      where: "Cleveland, TX · Diciembre 2026", whereEn: "Cleveland, TX · December 2026",
+      intro: "Web completa para un restaurante familiar de mariscos y Tex-Mex. Pensada primero para el celular: que el cliente vea el menú, llame o llegue en segundos.",
+      introEn: "A full website for a family seafood & Tex-Mex restaurant. Built phone-first, so a customer can see the menu, call or get directions in seconds.",
+      points: [
+        "Menú digital con más de 140 platillos, ordenado por categorías, con foto al tocar el platillo.",
+        "Bilingüe: el cliente elige inglés o español al entrar.",
+        "Botones de llamar, cómo llegar (Google Maps) y ver menú siempre a la mano.",
+        "Horario, dirección e historia de la familia, listos para aparecer bien en Google.",
+        "El menú vive en un solo archivo: cambiar un precio toma un minuto."
+      ],
+      pointsEn: [
+        "Digital menu with 140+ dishes, organized by category, with a photo when you tap a dish.",
+        "Bilingual: customers pick English or Spanish when they arrive.",
+        "Call, directions (Google Maps) and menu buttons always within reach.",
+        "Hours, address and the family story, set up to show well on Google.",
+        "The whole menu lives in one file: changing a price takes a minute."
+      ]
+    },
+    items: [
+    { file: "01.jpg", wide: true, when: "[Fecha]", brand: "[Empresa]", project: "[Proyecto]" },
+    { file: "02.jpg", when: "[Fecha]", brand: "[Empresa]", project: "[Proyecto]" },
+    { file: "03.jpg", when: "[Fecha]", brand: "[Empresa]", project: "[Proyecto]" },
+    { file: "04.jpg", wide: true, when: "[Fecha]", brand: "[Empresa]", project: "[Proyecto]" },
+    { file: "05.jpg", when: "[Fecha]", brand: "[Empresa]", project: "[Proyecto]" },
+    { file: "06.jpg", when: "[Fecha]", brand: "[Empresa]", project: "[Proyecto]" }
+  ] },
   { id: "motion", name: "Motion", unit: "videos", tone: ["#2F2F2C","#8C8C86"], items: [
     { video: "05.mp4", file: "05.jpg", when: "Octubre 2026", whenEn: "October 2026", brand: "Letty's Authentic Mexican Cocina", project: "Reel · Terraza" },
     { video: "01.mp4", file: "01.jpg", when: "[Fecha]", brand: "[Cliente]", project: "Reel · Broker" },
@@ -571,7 +612,7 @@ var PROYECTOS = [
 (function(){
   function grad(t){ return 'linear-gradient(160deg,' + t[0] + ',' + t[1] + ')'; }
   // Versión de los archivos: cámbiala cuando reemplaces una foto/video con el mismo nombre, para que el navegador no muestre la vieja
-  var V = '?v=20261202b';
+  var V = '?v=20261207a';
   // Textos entre [corchetes] son pendientes: no se muestran en la web
   function clean(s){ s = String(s || ''); return /\[/.test(s) ? '' : s; }
   function bg(src, t){ return 'url("' + src + '"), ' + grad(t); }
@@ -664,7 +705,7 @@ var PROYECTOS = [
     });
     container.appendChild(b);
   }
-  function unit(c){ return c.items.length + ' ' + (c.unit || L('piezas', 'pieces')); }
+  function unit(c){ if (c.site) return L('1 proyecto', '1 project'); return c.items.length + ' ' + (c.unit || L('piezas', 'pieces')); }
   var openC = null;
   function renderCats(){ cats.innerHTML = ''; PROYECTOS.forEach(function(c){ makeCat(c, cats); }); }
   renderCats();
@@ -685,6 +726,15 @@ var PROYECTOS = [
       if (!w && !b && !pr) return '';
       return '<figcaption>' + (w ? '<span class="mono">' + esc(w) + '</span>' : '') + (b ? '<b>' + esc(b) + '</b>' : '') + (pr ? '<span>' + esc(pr) + '</span>' : '') + '</figcaption>';
     }
+    // Carpeta Web: resumen del proyecto y botón para visitar la página
+    var sb = document.getElementById('siteBox');
+    if (c.site) {
+      var st = c.site, pts = (lang === 'en' && st.pointsEn) ? st.pointsEn : st.points;
+      sb.innerHTML = '<div><span class="mono">' + esc(L(st.where, st.whereEn || st.where)) + '</span><h3>' + esc(st.name) + '</h3><p>' + esc(L(st.intro, st.introEn || st.intro)) + '</p>' +
+        '<a class="siteGo" href="' + st.url + '" target="_blank" rel="noopener">' + esc(L('VISITAR ', 'VISIT ') + st.label.toUpperCase()) + ' →</a></div>' +
+        '<ul>' + pts.map(function(x){ return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>';
+      sb.hidden = false;
+    } else { sb.hidden = true; sb.innerHTML = ''; }
     // Carpeta solo de videos: todos en una fila (computadora) o en carrusel deslizable (teléfono)
     var onlyVid = c.items.every(function(it){ return it.video; });
     items.classList.toggle('videos', onlyVid);
