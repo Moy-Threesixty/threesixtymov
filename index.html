@@ -880,5 +880,30 @@ var PROYECTOS = [
   applyLang();
 })();
 </script>
+<script>
+/* Ícono de pestaña animado: el punto verde da la vuelta (360°). Sin animación si el usuario pidió menos movimiento. */
+(function(){
+  var link = document.querySelector('link[rel="icon"]');
+  if (!link || !document.createElement('canvas').getContext) return;
+  if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  var S = 64, c = document.createElement('canvas'); c.width = c.height = S;
+  var x = c.getContext('2d'), a = -Math.PI / 2, last = 0;
+  function rr(){ x.beginPath(); x.moveTo(12,0); x.arcTo(S,0,S,S,12); x.arcTo(S,S,0,S,12); x.arcTo(0,S,0,0,12); x.arcTo(0,0,S,0,12); x.closePath(); }
+  function draw(){
+    x.clearRect(0,0,S,S); x.fillStyle = '#0A0A0A'; rr(); x.fill();
+    x.strokeStyle = '#3A3A3A'; x.lineWidth = 4; x.beginPath(); x.arc(32,32,18,0,Math.PI*2); x.stroke();
+    x.fillStyle = '#D2F03C'; x.beginPath(); x.arc(32 + 18*Math.cos(a), 32 + 18*Math.sin(a), 9, 0, Math.PI*2); x.fill();
+    link.href = c.toDataURL('image/png');
+  }
+  function tick(now){
+    if (now - last > 60) { a += 0.22; if (a > Math.PI*1.5) a -= Math.PI*2; draw(); last = now; }
+    requestAnimationFrame(tick);
+  }
+  draw();
+  requestAnimationFrame(tick);
+  /* En segundo plano requestAnimationFrame se detiene: seguimos con un intervalo lento */
+  setInterval(function(){ if (document.hidden) { a += 0.6; draw(); } }, 1000);
+})();
+</script>
 </body>
 </html>
