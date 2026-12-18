@@ -198,6 +198,15 @@ figcaption span{font-size:14px;color:var(--muted)}
 .stat:nth-child(even){padding:24px 0 24px 16px;border-left:1px solid var(--line2)}
 .stat b{font-weight:500;font-size:clamp(36px,4.5vw,64px);letter-spacing:-.045em;line-height:1;font-variant-numeric:tabular-nums}
 .stat span{font-size:14px;color:var(--muted)}
+/* Franja TikTok debajo de los números del caso */
+.tt{border-bottom:1px solid var(--line2);padding:4px 0 20px;display:flex;flex-direction:column;gap:12px}
+.ttHead{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.ttHead .mono{color:var(--muted)}
+.ttLink{color:var(--ink);text-decoration:none;border-bottom:1px solid var(--ink)}
+.ttNums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.ttNums div{display:flex;flex-direction:column;gap:4px}
+.ttNums b{font-weight:500;font-size:clamp(24px,2.6vw,34px);letter-spacing:-.04em;line-height:1;font-variant-numeric:tabular-nums}
+.ttNums span{font-size:13px;color:var(--muted)}
 .steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;border-top:1px solid var(--line2)}
 .steps li{display:grid;grid-template-columns:120px 1fr;gap:16px;align-items:baseline;padding:16px 0;border-bottom:1px solid var(--line2);font-size:18px;line-height:1.45;font-weight:300;color:#3E3E3A}
 @media (max-width:699px){.steps li{grid-template-columns:1fr;gap:4px}}
@@ -381,11 +390,20 @@ footer{padding:64px var(--pad) 40px;display:flex;flex-direction:column;gap:32px}
         <li><span class="mono" data-en="MOVEMENT">MOVIMIENTO</span><span data-en="A small push of local ads. Results came within days.">Un empujón pequeño de pauta local. Los resultados llegaron en días.</span></li>
       </ol>
       <div style="display:flex;flex-direction:column;gap:10px">
+        <span class="mono" style="color:var(--muted)" data-en="INSTAGRAM · TORTILLA REEL · JUL 2026">INSTAGRAM · REEL DE TORTILLAS · JUL 2026</span>
         <div class="stats" id="stats">
           <div class="stat"><b data-to="25.9" data-dec="1" data-suf="K">0</b><span data-en="reel views">views del reel</span></div>
           <div class="stat"><b data-to="644" data-dec="0">0</b><span data-en="new followers">nuevos seguidores</span></div>
           <div class="stat"><b data-to="0.07" data-dec="2" data-pre="$">$0.00</b><span data-en="per profile visit">por visita al perfil</span></div>
           <div class="stat"><b data-to="2.1" data-dec="1" data-suf="%">0</b><span data-en="of the people reached shared it">de las personas alcanzadas lo compartió</span></div>
+        </div>
+        <div class="tt">
+          <div class="ttHead"><span class="mono" data-en="ALSO ON TIKTOK · “THIS IS HOME” · OCT 2026">TAMBIÉN EN TIKTOK · “THIS IS HOME” · OCT 2026</span><a class="mono ttLink" href="https://www.tiktok.com/t/ZPFAX2sWy/" target="_blank" rel="noopener" data-en="WATCH ↗">VER ↗</a></div>
+          <div class="ttNums">
+            <div><b>50.6K</b><span>views</span></div>
+            <div><b>1.8K</b><span>likes</span></div>
+            <div><b>747</b><span data-en="saves">guardados</span></div>
+          </div>
         </div>
         <button class="pill" id="recount" type="button" style="align-self:flex-start" data-en="↻ Watch the count again">↻ Ver conteo otra vez</button>
       </div>
