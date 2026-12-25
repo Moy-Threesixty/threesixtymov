@@ -245,12 +245,13 @@ figcaption span{font-size:14px;color:var(--muted)}
 
 /* ---------- LOGOS ---------- */
 .logos{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;color-scheme:only light}
-.clogo{background:#FFFFFF;border-radius:20px;height:150px;display:flex;align-items:center;justify-content:center;padding:28px;color:var(--ink)}
-.clogo img{max-height:58px;max-width:62%;width:auto;height:auto;object-fit:contain;filter:grayscale(1);opacity:.8;transition:opacity .3s,transform .3s}
-.clogo:hover img{opacity:1;transform:scale(1.04)}
+/* Cada logo es una imagen blanca completa (logo ya en gris dentro): así ningún modo oscuro del celular la repinta */
+.clogo{background:#FFFFFF;border-radius:20px;height:150px;overflow:hidden;color:var(--ink)}
+.clogo img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .4s cubic-bezier(.2,.8,.2,1)}
+.clogo:hover img{transform:scale(1.05)}
 .ctext{display:flex;flex-direction:column;align-items:center;font-weight:800;font-size:20px;letter-spacing:-.01em;line-height:1;text-align:center}
 .ctext small{font-size:10px;font-weight:600;letter-spacing:.08em;margin-top:6px}
-@media (max-width:699px){.logos{grid-template-columns:repeat(2,minmax(0,1fr))}.clogo{height:112px;border-radius:18px;padding:20px}.clogo img{max-height:52px;max-width:66%}}
+@media (max-width:699px){.logos{grid-template-columns:repeat(2,minmax(0,1fr))}.clogo{height:112px;border-radius:18px}}
 
 /* ---------- CONTACTO ---------- */
 .contact{margin:120px var(--pad) 0;background:var(--ink);color:var(--paper);border-radius:28px;padding:clamp(36px,6vw,88px) clamp(24px,5vw,72px);display:flex;flex-direction:column;gap:28px}
@@ -486,13 +487,13 @@ footer{padding:64px var(--pad) 40px;display:flex;flex-direction:column;gap:32px}
 <section id="clientes" class="block wrap" style="gap:24px">
   <div class="head" style="align-items:baseline"><span class="mono" data-en="05 — WORK DONE FOR">05 — TRABAJOS REALIZADOS PARA</span><span style="font-size:14px;color:var(--muted)" data-en="Businesses, franchises, brands and real estate">Negocios, franquicias, marcas y real estate</span></div>
   <div class="logos">
-    <div class="clogo"><img src="images/logos/lettys.png" alt="Letty's Authentic Mexican Cocina" loading="lazy"></div>
-    <div class="clogo"><img src="images/logos/tacoshop.png" alt="The Taco Shop on First St." loading="lazy"></div>
-    <div class="clogo"><img src="images/logos/spanishflowers.png" alt="Spanish Flowers Restaurant" loading="lazy"></div>
-    <div class="clogo"><img src="images/logos/yummy.png" alt="Yummy Tummy Bakery" loading="lazy"></div>
-    <div class="clogo"><img src="images/logos/sanmatias.png" alt="Tequila San Matías" loading="lazy"></div>
-    <div class="clogo"><img src="images/logos/jdrealty.png" alt="JD Realty" loading="lazy"></div>
-    <div class="clogo"><img src="images/logos/mariscozmarquez.png" alt="Mariscoz Marquez" loading="lazy"></div>
+    <div class="clogo"><img src="images/logos/tiles/lettys.jpg?v=20261225a" alt="Letty's Authentic Mexican Cocina" loading="lazy"></div>
+    <div class="clogo"><img src="images/logos/tiles/tacoshop.jpg?v=20261225a" alt="The Taco Shop on First St." loading="lazy"></div>
+    <div class="clogo"><img src="images/logos/tiles/spanishflowers.jpg?v=20261225a" alt="Spanish Flowers Restaurant" loading="lazy"></div>
+    <div class="clogo"><img src="images/logos/tiles/yummy.jpg?v=20261225a" alt="Yummy Tummy Bakery" loading="lazy"></div>
+    <div class="clogo"><img src="images/logos/tiles/sanmatias.jpg?v=20261225a" alt="Tequila San Matías" loading="lazy"></div>
+    <div class="clogo"><img src="images/logos/tiles/jdrealty.jpg?v=20261225a" alt="JD Realty" loading="lazy"></div>
+    <div class="clogo"><img src="images/logos/tiles/mariscozmarquez.jpg?v=20261225a" alt="Mariscoz Marquez" loading="lazy"></div>
   </div>
 </section>
 </main>
