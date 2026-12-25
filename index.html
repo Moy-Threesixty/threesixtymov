@@ -69,6 +69,13 @@ h2.big{margin:0;font-weight:500;font-size:clamp(40px,6vw,88px);line-height:.95;l
 @keyframes bgIn{0%{opacity:0;transform:scale(1.18)}100%{opacity:1;transform:scale(1.04)}}
 @keyframes drift{0%{transform:scale(1.04) translateX(0)}100%{transform:scale(1.14) translateX(-4%)}}
 @keyframes smoke{0%,100%{opacity:.55;transform:translate(0,0) scale(1)}50%{opacity:.8;transform:translate(-3%,-2%) scale(1.08)}}
+/* ===== Temporada navideña (1 dic – 6 ene): nieve en la portada y gorrito sobre la "t" ===== */
+.mark .hatT{position:relative;color:inherit;display:inline-block}
+.mark .hat{position:absolute;left:-.19em;top:-.39em;width:.92em;transform:rotate(-7deg);height:auto;overflow:visible;pointer-events:none;filter:drop-shadow(0 .04em .06em rgba(0,0,0,.35))}
+.mark .hat .tip{transform-origin:44px 14px;animation:hatSwing 3.2s ease-in-out infinite}
+@keyframes hatSwing{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(5deg)}}
+.snow{position:absolute;inset:0;z-index:1;pointer-events:none}
+@media (prefers-reduced-motion:reduce){.mark .hat .tip{animation:none}}
 @keyframes markIn{0%{opacity:0;transform:scale(.32);filter:blur(10px)}25%{opacity:1;transform:scale(.4);filter:blur(0)}100%{opacity:1;transform:scale(1)}}
 @keyframes fadeUp{0%{opacity:0;transform:translateY(18px)}100%{opacity:1;transform:none}}
 @keyframes curtain{0%{opacity:1}100%{opacity:0}}
@@ -944,6 +951,45 @@ var PROYECTOS = [
   requestAnimationFrame(tick);
   /* En segundo plano requestAnimationFrame se detiene: seguimos con un intervalo lento */
   setInterval(function(){ if (document.hidden) { a += 0.6; draw(); } }, 1000);
+})();
+</script>
+<script>
+/* Temporada navideña: se activa sola del 1 de diciembre al 6 de enero */
+(function(){
+  var d = new Date(), m = d.getMonth(), day = d.getDate();
+  if (!((m === 11) || (m === 0 && day <= 6))) return;
+  var mk = document.querySelector('.mark > div'); if (!mk) return;
+  var hat = '<svg class="hat" viewBox="0 0 110 90" aria-hidden="true">' +
+    '<g class="tip">' +
+      '<path d="M8 60 C 13 34, 25 13, 44 11 C 63 9, 85 24, 97 52 C 99 58, 93 61, 90 56 C 83 41, 73 32, 60 32 C 62 42, 64 52, 66 60 Z" fill="#C62828"/>' +
+      '<path d="M44 11 C 63 9, 85 24, 97 52 C 99 58, 93 61, 90 56 C 86 47, 81 40, 75 35 C 67 24, 56 15, 44 11 Z" fill="#8E1717" opacity=".5"/>' +
+      '<circle cx="95" cy="62" r="8.5" fill="#D2F03C"/>' +
+    '</g>' +
+    '<rect x="2" y="56" width="70" height="15" rx="7.5" fill="#F5F5F3"/>' +
+    '</svg>';
+  mk.innerHTML = 'threesix<span class="hatT">t' + hat + '</span>y<span class="pt" aria-hidden="true"></span>';
+  if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  var hero = document.querySelector('.hero'); if (!hero) return;
+  var c = document.createElement('canvas'); c.className = 'snow'; c.setAttribute('aria-hidden', 'true');
+  var mark = hero.querySelector('.mark'); hero.insertBefore(c, mark);
+  var x = c.getContext('2d'), W, H, flakes = [], on = true, dpr = Math.min(2, window.devicePixelRatio || 1);
+  function size(){ W = hero.clientWidth; H = hero.clientHeight; c.width = W * dpr; c.height = H * dpr; c.style.width = W + 'px'; c.style.height = H + 'px'; x.setTransform(dpr,0,0,dpr,0,0); }
+  function mkF(top){ return { x: Math.random()*W, y: top ? Math.random()*H : -10, r: 0.8 + Math.random()*2.2, v: 0.35 + Math.random()*0.9, w: Math.random()*Math.PI*2, a: 0.35 + Math.random()*0.5 }; }
+  size(); var N = W < 700 ? 45 : 90; for (var i = 0; i < N; i++) flakes.push(mkF(true));
+  window.addEventListener('resize', size);
+  if ('IntersectionObserver' in window) new IntersectionObserver(function(e){ on = e[0].isIntersecting; if (on) requestAnimationFrame(tick); }).observe(hero);
+  function tick(){
+    if (!on || document.hidden) return;
+    x.clearRect(0,0,W,H);
+    for (var i = 0; i < flakes.length; i++){
+      var f = flakes[i]; f.y += f.v; f.w += 0.01; f.x += Math.sin(f.w) * 0.35;
+      if (f.y > H + 10) flakes[i] = f = mkF(false);
+      x.globalAlpha = f.a; x.fillStyle = '#FFFFFF'; x.beginPath(); x.arc(f.x, f.y, f.r, 0, 6.283); x.fill();
+    }
+    requestAnimationFrame(tick);
+  }
+  document.addEventListener('visibilitychange', function(){ if (!document.hidden && on) requestAnimationFrame(tick); });
+  requestAnimationFrame(tick);
 })();
 </script>
 </body>
