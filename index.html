@@ -229,6 +229,13 @@ figcaption span{font-size:14px;color:var(--muted)}
 .svcBody{padding:0 clamp(20px,3vw,32px) 28px calc(clamp(20px,3vw,32px) + 48px);display:flex;flex-direction:column;gap:16px;animation:fadeUp .4s ease both}
 .svcBody p{margin:0;font-size:17px;line-height:1.5;color:var(--soft);max-width:640px;font-weight:300}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
+/* Web Design: dos capas (Presencia / Operación) */
+.layers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;max-width:900px}
+.layer{border:1px solid rgba(245,245,243,.18);border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:10px}
+.svcBody .layer .layerTag{color:#D2F03C;font-size:11px;letter-spacing:.08em}
+.svcBody p.layerTxt{font-size:15px;color:var(--soft)}
+.svcBody p.layerNote{font-size:14px;color:rgba(245,245,243,.55)}
+@media (max-width:760px){.layers{grid-template-columns:1fr}}
 .chip{border:1px solid rgba(245,245,243,.3);border-radius:999px;padding:8px 14px;font-size:13px;font-family:'Geist Mono',monospace;letter-spacing:.02em}
 @media (max-width:699px){.svcBody{padding-left:clamp(20px,3vw,32px)}.svcHead{gap:14px}}
 
@@ -430,7 +437,12 @@ footer{padding:64px var(--pad) 40px;display:flex;flex-direction:column;gap:32px}
     </div>
     <div class="svc">
       <button class="svcHead" type="button" aria-expanded="false" aria-controls="svc4"><span class="mono">04</span><span class="svcName">Web Design</span><span class="svcIco" aria-hidden="true">+</span></button>
-      <div class="svcBody" id="svc4" hidden><p data-en="Fast, clear pages built so people message you, phone first.">Páginas rápidas, claras y hechas para que te escriban, desde el teléfono primero.</p><div class="chips"><span class="chip" data-en="Websites">Sitios web</span><span class="chip">Landing pages</span><span class="chip" data-en="WhatsApp built in">WhatsApp integrado</span><span class="chip">Google Business</span></div></div>
+      <div class="svcBody" id="svc4" hidden><p data-en="Your website isn’t just a page: it’s where your business works. We start with what people see and, when you’re ready, build what runs the business behind it.">Tu web no es solo una página: es donde tu negocio trabaja. Empezamos por lo que se ve y, cuando estés listo, armamos lo que mueve el negocio por dentro.</p>
+        <div class="layers">
+          <div class="layer"><span class="mono layerTag" data-en="LAYER 1 · PRESENCE">CAPA 1 · PRESENCIA</span><p class="layerTxt" data-en="So they find you, understand you and reach you in seconds.">Que te encuentren, te entiendan y te escriban en segundos.</p><div class="chips"><span class="chip" data-en="Bilingual website">Web bilingüe</span><span class="chip" data-en="Digital menu or catalog">Menú o catálogo digital</span><span class="chip" data-en="Google and Maps">Google y Maps</span><span class="chip" data-en="WhatsApp and calls">WhatsApp y llamadas</span><span class="chip" data-en="Your own domain and email">Dominio y correo propio</span></div></div>
+          <div class="layer"><span class="mono layerTag" data-en="LAYER 2 · OPERATION">CAPA 2 · OPERACIÓN</span><p class="layerTxt" data-en="So orders and requests stop living in WhatsApp and the notebook.">Que los pedidos y las solicitudes dejen de vivir en el WhatsApp y la libreta.</p><div class="chips"><span class="chip" data-en="Orders and requests">Pedidos y solicitudes</span><span class="chip" data-en="Events and catering">Eventos y catering</span><span class="chip" data-en="Production flow">Flujo de producción</span><span class="chip" data-en="Customer follow-up">Seguimiento de clientes</span></div></div>
+        </div>
+        <p class="layerNote" data-en="Each business gets its own design. What repeats is what you don’t see: a solid base, fast and easy to update.">Cada negocio tiene su propio diseño. Lo que se repite es lo que no se ve: una base sólida, rápida y fácil de actualizar.</p></div>
     </div>
     <div class="svc">
       <button class="svcHead" type="button" aria-expanded="false" aria-controls="svc5"><span class="mono">05</span><span class="svcName">Trafficker · Meta Ads</span><span class="svcIco" aria-hidden="true">+</span></button>
