@@ -93,14 +93,15 @@ h2.big{margin:0;font-weight:500;font-size:clamp(40px,6vw,88px);line-height:.95;l
 .pic{width:100%;height:100%;background-size:cover;background-position:center;display:flex;align-items:flex-end;padding:16px;font-family:'Geist Mono',monospace;font-size:12px;color:#EFEDE8;transition:transform .7s cubic-bezier(.2,.8,.2,1)}
 .cat:hover .mat,.cat:focus-visible .mat{transform:scale(.97) translateY(3px);box-shadow:inset 0 0 0 1px var(--line2);padding:18px}
 .cat:active .mat{transform:scale(.93) translateY(5px);padding:24px}
-/* Portadas: imagen en B/N (archivo cover-bw.jpg) y encima la de color, invisible hasta pasar el cursor o tocar */
+/* Portadas: foto a color siempre, sombra suave y nombre en blanco al centro */
+.cat .frame{position:relative}
 .cat .pic{position:relative;transition:transform .7s cubic-bezier(.2,.8,.2,1)}
-.cat .pic .clr{position:absolute;inset:0;background-size:cover;background-position:center;opacity:0;transition:opacity .6s ease}
-.cat .pic .count{position:relative;z-index:1}
-@media (hover:hover){.cat:hover .pic{transform:scale(1.06)}.cat:hover .pic .clr{opacity:1}}
+.cat .frame::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 80% 55% at 50% 50%,rgba(10,10,10,.5),rgba(10,10,10,0) 80%),linear-gradient(rgba(10,10,10,.16),rgba(10,10,10,.16));pointer-events:none;transition:opacity .5s ease}
+.catLbl{position:absolute;inset:0;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:#F5F5F3;text-align:center;padding:16px;pointer-events:none}
+.catLbl b{font-family:'Geist',sans-serif;font-weight:500;font-size:clamp(30px,3.2vw,42px);letter-spacing:-.04em;line-height:1;text-shadow:0 1px 3px rgba(0,0,0,.35),0 2px 22px rgba(0,0,0,.5)}
+.catLbl .count{font-family:'Geist Mono',monospace;font-size:12px;letter-spacing:.04em;background:rgba(10,10,10,.55);padding:6px 12px;border-radius:999px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+@media (hover:hover){.cat:hover .pic{transform:scale(1.06)}.cat:hover .frame::after{opacity:.8}}
 .cat.color .pic{transform:scale(1.06)}
-.cat.color .pic .clr{opacity:1}
-.cat .count{background:rgba(10,10,10,.55);color:#F5F5F3;padding:6px 10px;border-radius:999px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
 .cat:focus-visible{outline:2px solid var(--ink);outline-offset:4px;border-radius:18px}
 .catName{display:flex;justify-content:space-between;align-items:baseline;width:100%;font-size:30px;font-weight:500;letter-spacing:-.035em}
 .catName span:last-child{font-size:20px}
@@ -169,7 +170,8 @@ figcaption span{font-size:14px;color:var(--muted)}
 .nextTitle{margin:0;font-weight:500;font-size:clamp(30px,3.6vw,48px);letter-spacing:-.04em;line-height:1}
 .nextGrid{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
 .nextGrid .catName{font-size:24px}
-@media (max-width:699px){.nextGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.nextGrid .mat{padding:6px;border-radius:14px}.nextGrid .catName{font-size:18px}.nextGrid .count{display:none}}
+.nextGrid .catLbl b{font-size:26px}
+@media (max-width:699px){.nextGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.nextGrid .mat{padding:6px;border-radius:14px}.nextGrid .catName{font-size:18px}.nextGrid .count{display:none}.nextGrid .catLbl b{font-size:18px}}
 .floatBack{position:fixed;left:16px;top:16px;z-index:45;background:var(--ink);color:var(--paper);border:0;border-radius:999px;padding:0 18px;min-height:44px;font-family:'Geist Mono',monospace;font-size:12px;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.18)}
 
 /* ---------- CASO ---------- */
@@ -316,7 +318,7 @@ footer{padding:64px var(--pad) 40px;display:flex;flex-direction:column;gap:32px}
     <nav aria-label="Principal">
       <a href="#proyectos" data-en="Work">Work</a>
       <a href="#servicios" data-en="Services">Servicios</a>
-      <a href="#contacto" data-en="Contact">Contacto</a>
+      <a href="sessions/" data-en="Sessions ↗">Sessions ↗</a>
     </nav>
     <div class="langSw" role="group" aria-label="Idioma / Language"><button type="button" data-l="es" lang="es">ES</button><button type="button" data-l="en" lang="en">EN</button></div>
     <button class="menuBtn" id="openMenu" type="button" aria-haspopup="dialog" aria-controls="menu"><span class="thumb" aria-hidden="true"></span><span data-en="Menu">Menú</span></button>
@@ -725,10 +727,11 @@ var PROYECTOS = [
   function makeCat(c, container){
     var b = document.createElement('button');
     b.type = 'button'; b.className = 'cat';
-    b.innerHTML = '<div class="mat"><div class="frame"><div class="pic" style=\'background-image:' + bg('images/proyectos/' + c.id + '/cover-bw.jpg' + V, c.tone) + '\'><div class="clr" style=\'background-image:url("images/proyectos/' + c.id + '/cover.jpg' + V + '")\'></div><span class="count">' + unit(c) + '</span></div></div></div>' +
-      '<div class="catName"><span>' + esc(c.name) + '</span><span aria-hidden="true">→</span></div>';
+    // Portada siempre a color, con el nombre en blanco al centro y el conteo debajo
+    b.innerHTML = '<div class="mat"><div class="frame"><div class="pic" style=\'background-image:' + bg('images/proyectos/' + c.id + '/cover.jpg' + V, c.tone) + '\'></div>' +
+      '<div class="catLbl"><b>' + esc(c.name) + '</b><span class="count">' + unit(c) + ' →</span></div></div></div>';
     b.setAttribute('aria-label', c.name + ', ' + unit(c));
-    // Clic: la portada pasa de blanco y negro a color y luego se abre la carpeta
+    // Clic: la portada se acerca un poco y luego se abre la carpeta
     b.addEventListener('click', function(){
       b.classList.add('color');
       var still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
