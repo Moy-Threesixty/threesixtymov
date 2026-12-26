@@ -91,6 +91,11 @@ h2.big{margin:0;font-weight:500;font-size:clamp(40px,6vw,88px);line-height:.95;l
 
 /* ---------- PROYECTOS ---------- */
 .block{padding-top:120px;display:flex;flex-direction:column;gap:36px}
+/* Reel de marca después de la portada */
+.loopSec{padding-top:72px;display:flex;justify-content:center}
+.loopBox{position:relative;width:100%;max-width:420px;aspect-ratio:9/16;border-radius:28px;overflow:hidden;background:#0B1A2C;outline:1px solid rgba(11,26,44,.08);outline-offset:-1px;isolation:isolate;-webkit-mask-image:-webkit-radial-gradient(white,black);transform:translateZ(0);box-shadow:0 30px 80px -30px rgba(11,26,44,.45)}
+.loopBox video{position:absolute;inset:-1px;width:calc(100% + 2px);height:calc(100% + 2px);object-fit:cover;display:block}
+@media (max-width:699px){.loopSec{padding-top:48px}.loopBox{max-width:none;border-radius:24px}}
 .head{display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:16px}
 .head .l{display:flex;flex-direction:column;gap:14px}
 .head .r{font-size:15px;color:var(--muted);max-width:300px;line-height:1.45}
@@ -363,6 +368,15 @@ footer{padding:64px var(--pad) 40px;display:flex;flex-direction:column;gap:32px}
 
 <main>
 <!-- ============ 01 · PROYECTOS ============ -->
+<!-- Reel de marca: se reproduce solo (sin sonido) cuando aparece en pantalla -->
+<section id="loop" class="loopSec wrap" aria-label="threesixty en movimiento">
+  <div class="loopBox">
+    <video id="loopVid" muted loop playsinline preload="metadata" poster="images/loop/threesixty-loop.jpg?v=20261225a" aria-hidden="true">
+      <source src="images/loop/threesixty-loop.mp4?v=20261225a" type="video/mp4">
+    </video>
+  </div>
+</section>
+
 <section id="proyectos" class="block wrap">
   <div id="catView">
     <div class="head" style="margin-bottom:36px">
@@ -987,6 +1001,17 @@ var PROYECTOS = [
   }
   document.addEventListener('visibilitychange', function(){ if (!document.hidden && on) requestAnimationFrame(tick); });
   requestAnimationFrame(tick);
+})();
+</script>
+<script>
+/* Reel de marca: play al entrar en pantalla, pausa al salir (ahorra batería y datos) */
+(function(){
+  var v = document.getElementById('loopVid'); if (!v) return;
+  if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  function play(){ var p = v.play(); if (p && p.catch) p.catch(function(){}); }
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(function(e){ if (e[0].isIntersecting) play(); else v.pause(); }, { threshold: 0.25 }).observe(v);
+  } else play();
 })();
 </script>
 </body>
