@@ -116,6 +116,15 @@ h2.big{margin:0;font-weight:500;font-size:clamp(40px,6vw,88px);line-height:.95;l
 /* ---------- PROYECTOS ---------- */
 .block{padding-top:120px;display:flex;flex-direction:column;gap:36px}
 /* Reel de marca después de la portada */
+/* Franja de marca: video en bucle entre los logos y el cierre */
+.brandSec{padding-top:72px}
+.brandBox{position:relative;width:100%;aspect-ratio:2/1;border-radius:28px;overflow:hidden;background:#F1F1EE;isolation:isolate}
+.brandBox video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.brandBox .ctl{position:absolute;left:20px;bottom:20px;display:flex;gap:8px}
+.brandBox button{min-height:44px;padding:0 16px;border-radius:999px;border:0;background:rgba(10,10,10,.66);color:#F5F5F3;font:500 13px/1 'Geist',sans-serif;cursor:pointer}
+.brandBox button.go{background:#D2F03C;color:#0A0A0A}
+.brandBox button:focus-visible{outline:3px solid #0A0A0A;outline-offset:2px}
+@media (max-width:699px){.brandSec{padding-top:48px}.brandBox{aspect-ratio:4/5;border-radius:24px}.brandBox .ctl{left:14px;bottom:14px}}
 .loopSec{padding-top:72px;display:flex;justify-content:center}
 .loopBox{position:relative;width:100%;max-width:420px;aspect-ratio:9/16;border-radius:28px;overflow:hidden;background:#0B1A2C;outline:1px solid rgba(11,26,44,.08);outline-offset:-1px;isolation:isolate;-webkit-mask-image:-webkit-radial-gradient(white,black);transform:translateZ(0);box-shadow:0 30px 80px -30px rgba(11,26,44,.45)}
 .loopBox .snd{position:absolute;z-index:1;right:14px;bottom:14px;background:rgba(10,10,10,.6);color:#F5F5F3;border:0;border-radius:999px;min-height:40px;padding:0 14px;font-family:'Geist Mono',monospace;font-size:11px;cursor:pointer;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
@@ -294,7 +303,7 @@ figcaption span{font-size:14px;color:var(--muted)}
 @media (max-width:699px){.logos{grid-template-columns:repeat(2,minmax(0,1fr))}.clogo{height:112px;border-radius:18px}}
 
 /* ---------- CONTACTO ---------- */
-.contact{margin:120px var(--pad) 0;background:var(--ink);color:var(--paper);border-radius:28px;padding:clamp(36px,6vw,88px) clamp(24px,5vw,72px);display:flex;flex-direction:column;gap:28px}
+.contact{margin:72px var(--pad) 0;background:var(--ink);color:var(--paper);border-radius:28px;padding:clamp(36px,6vw,88px) clamp(24px,5vw,72px);display:flex;flex-direction:column;gap:28px}
 .contact h2{margin:0;font-weight:500;font-size:clamp(40px,6.5vw,96px);line-height:.95;letter-spacing:-.045em;max-width:1000px}
 .contact p{margin:0;font-size:18px;line-height:1.5;color:var(--soft);max-width:560px;font-weight:300}
 .contact .row{display:flex;gap:12px;flex-wrap:wrap}
@@ -537,6 +546,36 @@ footer{padding:64px var(--pad) 40px;display:flex;flex-direction:column;gap:32px}
     <div class="clogo"><img src="images/logos/tiles/memorialtacos.jpg?v=20261225a" alt="Memorial Tacos" loading="lazy"></div>
   </div>
 </section>
+
+<!-- ============ Franja de marca: threesixty en movimiento (images/loop/marca-*.mp4) ============ -->
+<section id="marca" class="wrap brandSec" aria-label="threesixty en movimiento" data-en-aria="threesixty in motion">
+  <div class="brandBox">
+    <video id="brandVid" muted loop playsinline preload="none" aria-hidden="true"></video>
+    <div class="ctl">
+      <button class="go" id="brandSnd" type="button" aria-pressed="false"><span data-en="Play with sound">Ver con sonido</span><span data-en="Mute" hidden>Silenciar</span></button>
+      <button id="brandPause" type="button"><span data-en="Pause">Pausar</span><span data-en="Play" hidden>Reproducir</span></button>
+    </div>
+  </div>
+</section>
+<script>
+(function(){
+  var v = document.getElementById('brandVid'), snd = document.getElementById('brandSnd'), pau = document.getElementById('brandPause');
+  var k = matchMedia('(max-width: 699px)').matches ? 'mobile' : 'desktop', q = '?v=20261226a';
+  v.poster = 'images/loop/marca-' + k + '.jpg' + q; v.src = 'images/loop/marca-' + k + '.mp4' + q;
+  // Si la persona pidió menos movimiento, empieza en pausa
+  var off = matchMedia('(prefers-reduced-motion: reduce)').matches, seen = false;
+  function two(b, second){ b.children[0].hidden = second; b.children[1].hidden = !second; }
+  function ui(){ two(pau, off); two(snd, !v.muted); snd.classList.toggle('go', v.muted); snd.setAttribute('aria-pressed', String(!v.muted)); }
+  function go(){ if (seen && !off) { var p = v.play(); if (p && p.catch) p.catch(function(){}); } else v.pause(); ui(); }
+  // El sonido solo se puede activar con un toque; al activarlo empieza desde el principio
+  snd.addEventListener('click', function(){ v.muted = !v.muted; if (!v.muted) { v.volume = .8; v.currentTime = 0; off = false; } go(); });
+  pau.addEventListener('click', function(){ off = !off; go(); });
+  if ('IntersectionObserver' in window) new IntersectionObserver(function(e){
+    seen = e[e.length - 1].isIntersecting; if (!seen) v.muted = true; go();   // al salir de la pantalla se calla
+  }, { threshold: .3 }).observe(v); else { seen = true; go(); }
+  ui();
+})();
+</script>
 </main>
 
 <!-- ============ 05 · HABLEMOS ============ -->
