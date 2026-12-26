@@ -71,6 +71,20 @@ h2.big{margin:0;font-weight:500;font-size:clamp(40px,6vw,88px);line-height:.95;l
 @keyframes bgIn{0%{opacity:0;transform:scale(1.18)}100%{opacity:1;transform:scale(1.04)}}
 @keyframes drift{0%{transform:scale(1.04) translateX(0)}100%{transform:scale(1.14) translateX(-4%)}}
 @keyframes smoke{0%,100%{opacity:.55;transform:translate(0,0) scale(1)}50%{opacity:.8;transform:translate(-3%,-2%) scale(1.08)}}
+/* ===== Intro threesixty: el video corre una vez y al final queda el logo fijo en el centro ===== */
+.hero.v360 .media,.hero.v360 .curtain{animation:none}
+.hero.v360 .curtain,.hero.v360 .shade{display:none}
+.hero.v360 header{animation:none}
+.hero.v360 .mark div{animation:none;transition:opacity .5s ease,transform .9s cubic-bezier(.16,1,.3,1)}
+.hero.v360 .heroFoot{animation:none;transition:opacity .8s ease .5s,transform .8s ease .5s}
+.hero.v360 .smoke,.hero.v360 .snow{transition:opacity 1.2s ease .4s}
+.hero.intro .mark div{opacity:0;transform:scale(.72);transition:none}
+.hero.intro .heroFoot{opacity:0;transform:translateY(12px);visibility:hidden;transition:none}
+.hero.intro .smoke,.hero.intro .snow{visibility:hidden;opacity:0;transition:none}
+.hero.intro.lite header{filter:invert(1)}
+.skip360{position:absolute;z-index:4;right:var(--pad);bottom:clamp(28px,4vw,48px);min-height:44px;padding:0 18px;border-radius:999px;border:1px solid rgba(245,245,243,.45);background:rgba(10,10,10,.6);color:#F5F5F3;font:400 12px/1 'Geist Mono',monospace;cursor:pointer}
+.hero:not(.intro) .skip360{display:none}
+
 /* ===== Temporada navideña (1 dic – 6 ene): nieve en la portada y gorrito sobre la "t" ===== */
 .mark .hatT{position:relative;color:inherit;display:inline-block}
 .mark .hat{position:absolute;left:-.19em;top:-.39em;width:.92em;transform:rotate(-7deg);height:auto;overflow:visible;pointer-events:none;filter:drop-shadow(0 .04em .06em rgba(0,0,0,.35))}
@@ -374,16 +388,6 @@ footer{padding:64px var(--pad) 40px;display:flex;flex-direction:column;gap:32px}
 
 <main>
 <!-- ============ 01 · PROYECTOS ============ -->
-<!-- Reel de marca: se reproduce solo (sin sonido) cuando aparece en pantalla -->
-<section id="loop" class="loopSec wrap" aria-label="threesixty en movimiento">
-  <div class="loopBox">
-    <video id="loopVid" muted loop playsinline preload="metadata" poster="images/loop/threesixty-loop.jpg?v=20261225a" aria-hidden="true">
-      <source src="images/loop/threesixty-loop.mp4?v=20261225b" type="video/mp4">
-    </video>
-    <button class="snd" id="loopSnd" type="button" aria-label="Activar sonido">🔇 SONIDO</button>
-  </div>
-</section>
-
 <section id="proyectos" class="block wrap">
   <div id="catView">
     <div class="head" style="margin-bottom:36px">
@@ -766,21 +770,42 @@ var PROYECTOS = [
   var vertical = window.matchMedia('(max-aspect-ratio: 1/1)').matches;
   var still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var v = vertical ? 'mobile' : 'desktop';
-  document.getElementById('heroPoster').src = 'images/hero-' + v + '.jpg' + V;
+  var heroEl = document.querySelector('.hero'); heroEl.classList.add('v360');
+  document.getElementById('heroPoster').src = 'images/hero360-' + v + '.jpg' + V;
   if (HERO_VIDEO && !still) {
     document.getElementById('heroMedia').innerHTML =
-      '<video src="images/hero-' + v + '.mp4' + V + '" poster="images/hero-' + v + '.jpg' + V + '" autoplay muted playsinline preload="auto" aria-hidden="true"></video>';
+      '<video src="images/hero360-' + v + '.mp4' + V + '" poster="images/hero360-' + v + '.jpg' + V + '" autoplay muted playsinline preload="auto" aria-hidden="true"></video>';
+    // Intro: mientras corre, el logo, la frase y el botón esperan; al terminar aparecen y se quedan fijos.
+    // CLAROS = segundos en que el fondo de arriba es claro: ahí el menú se pone oscuro para que se lea.
+    var CLAROS = {"desktop":[[0.93,5.33],[5.87,6.4],[6.93,7.6],[14.4,15.47],[15.73,16.0]],"mobile":[[0.93,5.33],[5.87,6.4],[6.93,7.6],[14.4,15.47],[15.73,16.0]]}[v];
+    heroEl.classList.add('intro');
+    var skip = document.createElement('button');
+    skip.type = 'button'; skip.className = 'skip360'; skip.textContent = L('Saltar', 'Skip'); heroEl.appendChild(skip);
+    var introOn = true;
+    function finalFrame(){ document.getElementById('heroMedia').innerHTML = '<img src="images/hero360-' + v + '.jpg' + V + '" alt="" aria-hidden="true">'; }
+    function endIntro(){ if (!introOn) return; introOn = false; heroEl.classList.remove('intro', 'lite'); }
+    skip.addEventListener('click', function(){ finalFrame(); endIntro(); });
+    (function tint(){
+      if (!introOn) return;
+      var x = document.querySelector('#heroMedia video'), t = x ? x.currentTime : 0;
+      heroEl.classList.toggle('lite', CLAROS.some(function(r){ return t >= r[0] && t < r[1]; }));
+      if (x && x.duration && t > x.duration - 2.35) endIntro();
+      requestAnimationFrame(tint);
+    })();
     // Se reproduce una sola vez y se queda en el último cuadro.
     // Si la persona baja con el scroll antes de que termine, se pausa; si regresa, continúa.
     var vid = document.querySelector('#heroMedia video');
     vid.muted = true; vid.defaultMuted = true;
+    vid.addEventListener('ended', endIntro); vid.addEventListener('error', endIntro);
+    // Si el teléfono no deja reproducir (ahorro de batería) o la red es lenta, se muestra el logo de una vez
+    setTimeout(function(){ if (vid.currentTime < .1) { finalFrame(); endIntro(); } }, 5000);
     function tryPlay(){ if (vid.ended) return; var p = vid.play(); if (p && p.catch) p.catch(function(){}); }
     vid.addEventListener('canplay', tryPlay, { once: true });
     tryPlay();
     if ('IntersectionObserver' in window) {
       new IntersectionObserver(function(en){
         en.forEach(function(x){
-          if (vid.ended) return;
+          if (vid.ended || !vid.isConnected) return;
           if (x.intersectionRatio < 0.5) vid.pause();
           else { var p = vid.play(); if (p && p.catch) p.catch(function(){}); }
         });
