@@ -83,7 +83,15 @@ h2.big{margin:0;font-weight:500;font-size:clamp(40px,6vw,88px);line-height:.95;l
 .hero.intro .smoke,.hero.intro .snow{visibility:hidden;opacity:0;transition:none}
 .hero.intro.lite header{filter:invert(1)}
 .skip360{position:absolute;z-index:4;right:var(--pad);bottom:clamp(28px,4vw,48px);min-height:44px;padding:0 18px;border-radius:999px;border:1px solid rgba(245,245,243,.45);background:rgba(10,10,10,.6);color:#F5F5F3;font:400 12px/1 'Geist Mono',monospace;cursor:pointer}
-.hero:not(.intro) .skip360{display:none}
+.snd360{position:absolute;z-index:4;left:var(--pad);bottom:clamp(28px,4vw,48px);display:flex;align-items:center;gap:10px;min-height:48px;padding:0 20px;border-radius:999px;border:0;background:#D2F03C;color:#0A0A0A;font:500 14px/1 'Geist',sans-serif;cursor:pointer;box-shadow:0 6px 24px rgba(0,0,0,.25)}
+.snd360 i{display:flex;align-items:flex-end;gap:2px;height:14px}
+.snd360 i b{width:3px;height:5px;background:currentColor;border-radius:1px}
+.snd360 i b:nth-child(2){height:12px}.snd360 i b:nth-child(3){height:8px}
+.snd360.on{background:rgba(10,10,10,.6);color:#F5F5F3}
+.snd360.on i b{animation:eq360 .53s ease-in-out infinite alternate}
+.snd360.on i b:nth-child(2){animation-delay:-.2s}.snd360.on i b:nth-child(3){animation-delay:-.38s}
+@keyframes eq360{from{height:4px}to{height:14px}}
+.hero:not(.intro) .skip360,.hero:not(.intro) .snd360{display:none}
 
 /* ===== Temporada navideña (1 dic – 6 ene): nieve en la portada y gorrito sobre la "t" ===== */
 .mark .hatT{position:relative;color:inherit;display:inline-block}
@@ -774,13 +782,24 @@ var PROYECTOS = [
   document.getElementById('heroPoster').src = 'images/hero360-' + v + '.jpg' + V;
   if (HERO_VIDEO && !still) {
     document.getElementById('heroMedia').innerHTML =
-      '<video src="images/hero360-' + v + '.mp4' + V + '" poster="images/hero360-' + v + '.jpg' + V + '" autoplay muted playsinline preload="auto" aria-hidden="true"></video>';
+      '<video src="images/hero360-' + v + '.mp4?v=20261226b' + '" poster="images/hero360-' + v + '.jpg' + V + '" autoplay muted playsinline preload="auto" aria-hidden="true"></video>';
     // Intro: mientras corre, el logo, la frase y el botón esperan; al terminar aparecen y se quedan fijos.
     // CLAROS = segundos en que el fondo de arriba es claro: ahí el menú se pone oscuro para que se lea.
     var CLAROS = {"desktop":[[0.93,5.33],[5.87,6.4],[6.93,7.6],[14.4,15.47],[15.73,16.0]],"mobile":[[0.93,5.33],[5.87,6.4],[6.93,7.6],[14.4,15.47],[15.73,16.0]]}[v];
     heroEl.classList.add('intro');
     var skip = document.createElement('button');
     skip.type = 'button'; skip.className = 'skip360'; skip.textContent = L('Saltar', 'Skip'); heroEl.appendChild(skip);
+    // Sonido: los navegadores solo lo permiten después de un toque. Al activarlo, el intro empieza de nuevo con audio.
+    var snd = document.createElement('button');
+    snd.type = 'button'; snd.className = 'snd360'; heroEl.appendChild(snd);
+    function sndUi(on){ snd.classList.toggle('on', on); snd.setAttribute('aria-pressed', on ? 'true' : 'false'); snd.innerHTML = '<i aria-hidden="true"><b></b><b></b><b></b></i><span>' + (on ? L('Silenciar', 'Mute') : L('Ver con sonido', 'Play with sound')) + '</span>'; }
+    sndUi(false);
+    snd.addEventListener('click', function(){
+      var x = document.querySelector('#heroMedia video'); if (!x) return;
+      if (x.muted) { x.muted = false; x.volume = .8; x.currentTime = 0; var p = x.play(); if (p && p.catch) p.catch(function(){ x.muted = true; sndUi(false); x.play(); }); }
+      else x.muted = true;
+      sndUi(!x.muted);
+    });
     var introOn = true;
     function finalFrame(){ document.getElementById('heroMedia').innerHTML = '<img src="images/hero360-' + v + '.jpg' + V + '" alt="" aria-hidden="true">'; }
     function endIntro(){ if (!introOn) return; introOn = false; heroEl.classList.remove('intro', 'lite'); }
