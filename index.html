@@ -340,7 +340,8 @@ footer{padding:64px var(--pad) 40px;display:flex;flex-direction:column;gap:32px}
 .waFloat svg{width:24px;height:24px}
 
 @media (max-width:700px){
-  .hero nav{display:none}
+  .hero nav{margin-right:auto;font-size:14px;white-space:nowrap}
+  .hero nav a:not(.navSes){display:none}
   .mark div{font-size:19.5vw}
   .stat:nth-child(even){padding-left:12px}
   .stat{padding-right:12px}
@@ -370,7 +371,7 @@ footer{padding:64px var(--pad) 40px;display:flex;flex-direction:column;gap:32px}
     <nav aria-label="Principal">
       <a href="#proyectos" data-en="Work">Work</a>
       <a href="#servicios" data-en="Services">Servicios</a>
-      <a href="sessions/" data-en="Sessions ↗">Sessions ↗</a>
+      <a class="navSes" href="sessions/" data-en="Sessions ↗">Sessions ↗</a>
     </nav>
     <div class="langSw" role="group" aria-label="Idioma / Language"><button type="button" data-l="es" lang="es">ES</button><button type="button" data-l="en" lang="en">EN</button></div>
     <button class="menuBtn" id="openMenu" type="button" aria-haspopup="dialog" aria-controls="menu"><span class="thumb" aria-hidden="true"></span><span data-en="Menu">Menú</span></button>
