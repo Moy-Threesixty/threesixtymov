@@ -192,6 +192,9 @@ figcaption span{font-size:14px;color:var(--muted)}
 
 /* ---------- CASO ---------- */
 /* Carpeta Web: resumen del proyecto antes de las capturas */
+.sites{display:flex;flex-direction:column}
+.sites .siteItems{margin-bottom:64px}
+.sites .siteItems:last-child{margin-bottom:0}
 .siteBox{background:var(--card);border-radius:24px;padding:clamp(22px,3.5vw,48px);margin-bottom:28px;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:start}
 .siteBox h3{font-size:clamp(26px,3vw,38px);font-weight:500;letter-spacing:-.02em;margin:8px 0 12px}
 .siteBox p{font-size:16px;line-height:1.55;color:#3E3E3A;margin:0 0 22px}
@@ -394,7 +397,7 @@ footer{padding:64px var(--pad) 40px;display:flex;flex-direction:column;gap:32px}
       <div class="l"><button class="pill" id="backCats" type="button" style="align-self:flex-start" data-en="← WORK">← WORK</button><h2 class="big" id="catTitle"></h2></div>
       <span class="r" id="catCount"></span>
     </div>
-    <div class="siteBox" id="siteBox" hidden></div>
+    <div class="sites" id="siteBox" hidden></div>
     <div class="items" id="items"></div>
     <div class="next">
       <div class="head"><div class="l"><span class="mono" data-en="KEEP LOOKING">SIGUE VIENDO</span><h3 class="nextTitle" data-en="More work">Más trabajo</h3></div>
@@ -631,7 +634,34 @@ var PROYECTOS = [
   ] },
   // Web: cada página que hacemos. "site" = resumen + botón para visitarla. Las fotos son capturas de la página.
   { id: "web", name: "Web", tone: ["#0B1A2C","#8C99A6"],
-    site: {
+    sites: [
+      { name: "The Taco Shop on First St", url: "https://thetacoshopfirst.com", label: "thetacoshopfirst.com",
+        where: "Humble, TX · Diciembre 2026", whereEn: "Humble, TX · December 2026",
+        intro: "Web para una taquería de tortillas hechas a mano. Pensada para el celular: ver el menú, pedir o llamar en un toque.",
+        introEn: "A website for a handmade-tortilla taquería. Built for the phone: see the menu, order or call in one tap.",
+        points: [
+          "Menú completo por categorías (desayuno, specialty tacos, bebidas, family packs) con fotos.",
+          "Pedido en línea por DoorDash y llamada directa, siempre a la mano.",
+          "Videos reales del local: las tortillas a mano y cómo llegar.",
+          "Reseñas de Google (4.6 ★) a la vista y botón para dejar la tuya.",
+          "El menú vive en un solo archivo: cambiar un precio toma un minuto."
+        ],
+        pointsEn: [
+          "Full menu by category (breakfast, specialty tacos, drinks, family packs) with photos.",
+          "DoorDash ordering and a direct call button, always within reach.",
+          "Real videos from the shop: handmade tortillas and how to get there.",
+          "Google reviews (4.6 ★) on display, with a button to leave yours.",
+          "The whole menu lives in one file: changing a price takes a minute."
+        ],
+        items: [
+          { file: "tts-01.jpg", wide: true },
+          { file: "tts-02.jpg" },
+          { file: "tts-03.jpg" },
+          { file: "tts-04.jpg", wide: true },
+          { file: "tts-05.jpg" },
+          { file: "tts-06.jpg" }
+        ] },
+      {
       name: "Mariscoz Márquez", url: "https://mariscozmarquez.com", label: "mariscozmarquez.com",
       where: "Cleveland, TX · Diciembre 2026", whereEn: "Cleveland, TX · December 2026",
       intro: "Web completa para un restaurante familiar de mariscos y Tex-Mex. Pensada primero para el celular: que el cliente vea el menú, llame o llegue en segundos.",
@@ -649,16 +679,17 @@ var PROYECTOS = [
         "Call, directions (Google Maps) and menu buttons always within reach.",
         "Hours, address and the family story, set up to show well on Google.",
         "The whole menu lives in one file: changing a price takes a minute."
-      ]
-    },
-    items: [
+      ],
+        items: [
     { file: "01.jpg", wide: true },
     { file: "02.jpg" },
     { file: "03.jpg" },
     { file: "04.jpg", wide: true },
     { file: "05.jpg" },
     { file: "06.jpg" }
-  ] },
+        ] }
+    ],
+    items: [] },
   { id: "motion", name: "Motion", unit: "videos", tone: ["#2F2F2C","#8C8C86"], items: [
     { video: "05.mp4", file: "05.jpg", project: "Reel · Terraza" },
     { video: "01.mp4", file: "01.jpg", project: "Reel · Broker" },
@@ -768,7 +799,7 @@ var PROYECTOS = [
     });
     container.appendChild(b);
   }
-  function unit(c){ if (c.site) return L('1 proyecto', '1 project'); return c.items.length + ' ' + (c.unit || L('piezas', 'pieces')); }
+  function unit(c){ if (c.sites) return c.sites.length + ' ' + (c.sites.length === 1 ? L('proyecto', 'project') : L('proyectos', 'projects')); return c.items.length + ' ' + (c.unit || L('piezas', 'pieces')); }
   var openC = null;
   function renderCats(){ cats.innerHTML = ''; PROYECTOS.forEach(function(c){ makeCat(c, cats); }); }
   renderCats();
@@ -789,17 +820,29 @@ var PROYECTOS = [
       if (!w && !b && !pr) return '';
       return '<figcaption>' + (w ? '<span class="mono">' + esc(w) + '</span>' : '') + (b ? '<b>' + esc(b) + '</b>' : '') + (pr ? '<span>' + esc(pr) + '</span>' : '') + '</figcaption>';
     }
-    // Carpeta Web: resumen del proyecto y botón para visitar la página
+    // Carpeta Web: por cada web, su resumen + botón para visitarla + sus capturas
     var sb = document.getElementById('siteBox');
-    if (c.site) {
-      var st = c.site, pts = (lang === 'en' && st.pointsEn) ? st.pointsEn : st.points;
-      sb.innerHTML = '<div><span class="mono">' + esc(L(st.where, st.whereEn || st.where)) + '</span><h3>' + esc(st.name) + '</h3><p>' + esc(L(st.intro, st.introEn || st.intro)) + '</p>' +
-        '<a class="siteGo" href="' + st.url + '" target="_blank" rel="noopener">' + esc(L('VISITAR ', 'VISIT ') + st.label.toUpperCase()) + ' →</a></div>' +
-        '<ul>' + pts.map(function(x){ return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>';
+    if (c.sites) {
+      sb.innerHTML = c.sites.map(function(st, k){
+        var pts = (lang === 'en' && st.pointsEn) ? st.pointsEn : st.points;
+        var ph = st.items, wd = (4 - ph.length % 4) % 4;
+        ph.forEach(function(it){ it._w = false; });
+        ph.filter(function(it){ return it.wide; }).concat(ph).forEach(function(it){ if (wd > 0 && !it._w) { it._w = true; wd--; } });
+        return '<div class="siteBox"><div><span class="mono">' + esc(L(st.where, st.whereEn || st.where)) + '</span><h3>' + esc(st.name) + '</h3><p>' + esc(L(st.intro, st.introEn || st.intro)) + '</p>' +
+          '<a class="siteGo" href="' + st.url + '" target="_blank" rel="noopener">' + esc(L('VISITAR ', 'VISIT ') + st.label.toUpperCase()) + ' →</a></div>' +
+          '<ul>' + pts.map(function(x){ return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div>' +
+          '<div class="items siteItems" data-site="' + k + '">' + ph.map(function(it){
+            return '<figure' + (it._w ? ' class="wide"' : '') + '><div class="mat"><div class="frame"><div class="pic" role="img" aria-label="' + esc(st.name) + '" style=\'background-image:url("images/proyectos/' + c.id + '/' + it.file + V + '")\'></div></div></div></figure>';
+          }).join('') + '</div>';
+      }).join('');
+      sb.querySelectorAll('.siteItems').forEach(function(g){
+        var st = c.sites[+g.getAttribute('data-site')];
+        g.querySelectorAll('figure').forEach(function(f, i){ f.querySelector('.frame').addEventListener('click', function(){ openLb(c, st.items, i); }); });
+      });
       sb.hidden = false;
     } else { sb.hidden = true; sb.innerHTML = ''; }
     // Carpeta solo de videos: todos en una fila (computadora) o en carrusel deslizable (teléfono)
-    var onlyVid = c.items.every(function(it){ return it.video; });
+    var onlyVid = c.items.length > 0 && c.items.every(function(it){ return it.video; });
     items.classList.toggle('videos', onlyVid);
     items.style.setProperty('--n', Math.min(c.items.length, 5));
     items.innerHTML = c.items.map(function(it){
