@@ -67,6 +67,7 @@ h2.big{margin:0;font-weight:500;font-size:clamp(40px,6vw,88px);line-height:.95;l
 .heroFoot .claim{margin:0 0 10px;font-size:clamp(22px,2.2vw,32px);line-height:1.15;font-weight:500;letter-spacing:-.02em;max-width:520px}
 .heroFoot .sub{margin:0;display:flex;align-items:baseline;flex-wrap:wrap;gap:.1em;font-size:clamp(16px,1.35vw,19px);line-height:1.4;font-weight:400;letter-spacing:.01em;color:#E4E4E0}
 .heroFoot .sub .pt{width:6px;height:6px;border-radius:50%;background:#F5F5F3;margin:0 .6em 0 .14em;align-self:center;transform:translateY(.28em)}
+.btn .waIco{width:20px;height:20px;flex:none}
 .heroFoot .sub .pt.g{background:var(--dotDark);margin-right:0}
 @keyframes bgIn{0%{opacity:0;transform:scale(1.18)}100%{opacity:1;transform:scale(1.04)}}
 @keyframes drift{0%{transform:scale(1.04) translateX(0)}100%{transform:scale(1.14) translateX(-4%)}}
@@ -385,7 +386,7 @@ footer{padding:64px var(--pad) 40px;display:flex;flex-direction:column;gap:32px}
       <p class="claim" data-en="What you already do well, let it&nbsp;show.">Lo que ya haces bien, que se vea.</p>
       <p class="sub" aria-label="Rumbo. Imagen. Movimiento." data-en-aria="Direction. Image. Movement." data-en="Direction<span class=&quot;pt&quot; aria-hidden=&quot;true&quot;></span>Image<span class=&quot;pt&quot; aria-hidden=&quot;true&quot;></span>Movement<span class=&quot;pt g&quot; aria-hidden=&quot;true&quot;></span>">Rumbo<span class="pt" aria-hidden="true"></span>Imagen<span class="pt" aria-hidden="true"></span>Movimiento<span class="pt g" aria-hidden="true"></span></p>
     </div>
-    <a class="btn light" href="#contacto"><span data-en="Shall we?">¿Le damos?</span> <span class="d"></span></a>
+    <a class="btn light js-wa" href="#" target="_blank" rel="noopener"><svg class="waIco" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11.5a8.5 8.5 0 0 1-12.6 7.4L3.5 20l1.1-3.8A8.5 8.5 0 1 1 20 11.5z"/><path d="M9 8.5c0 3.5 2.6 6.5 6.5 6.5l1-1.6-2-1-.9.9c-1-.4-2-1.4-2.4-2.4l.9-.9-1-2-1.6 1z"/></svg><span data-en="Let&#39;s talk about your business">Hablemos de tu negocio</span></a>
   </div>
 </section>
 
@@ -399,7 +400,7 @@ footer{padding:64px var(--pad) 40px;display:flex;flex-direction:column;gap:32px}
     <li><a href="#proyectos" data-en="Work">Work</a></li>
     <li><a href="#caso" data-en="Real case">Caso real</a></li>
     <li><a href="#servicios" data-en="Services">Servicios</a></li>
-    <li><a href="#contacto" data-en="Shall we?">¿Le damos?</a></li>
+    <li><a href="#contacto" data-en="Let&#39;s talk">Hablemos</a></li>
     <li><a href="/sessions">Sessions <small data-en="personal sessions →">sesiones personales →</small></a></li>
   </ul>
 </div>
@@ -581,7 +582,7 @@ footer{padding:64px var(--pad) 40px;display:flex;flex-direction:column;gap:32px}
 
 <!-- ============ 05 · HABLEMOS ============ -->
 <section id="contacto" class="contact">
-  <span class="mono" style="color:#A8A8A3" data-en="06 — SHALL WE?">06 — ¿LE DAMOS?</span>
+  <span class="mono" style="color:#A8A8A3" data-en="06 — LET&#39;S TALK">06 — HABLEMOS</span>
   <h2 data-en="What's your plan?">¿Cuál es tu plan?</h2>
   <p data-en="Pick an option and WhatsApp opens with your message ready to send.">Elige una opción y se abre WhatsApp con tu mensaje listo para enviar.</p>
   <div class="opts" id="opts"></div>
@@ -617,7 +618,7 @@ var WHATSAPP = "18326211206";
 // 2) Instagram (pega el link completo cuando esté activo)
 var INSTAGRAM = "https://instagram.com/[TU_USUARIO]";
 
-// 3) Botón "¿Le damos?": mientras no exista el formulario de 6 preguntas, abre WhatsApp con este mensaje.
+// 3) Diagnóstico (js-diag): mientras no exista el formulario de 6 preguntas, abre WhatsApp con este mensaje.
 //    Cuando tengas el formulario (Google Forms, Typeform…), pega su link aquí.
 var DIAGNOSTICO_URL = "";
 // Opciones del cierre "¿Cuál es tu plan?": texto del botón → mensaje que se abre en WhatsApp
@@ -631,8 +632,8 @@ var OPCIONES = [
     labelEn: "I have an idea,\u00a0but…\u00a0🤔", msgEn: "Hi Moy, I have an idea, but… 🤔 I'd like to tell you about it and see how to make it real." }
 ];
 var MSG_DIAGNOSTICO = "Hola, quiero arrancar con mi negocio. ¿Por dónde empezamos?";
-var MSG_WHATSAPP    = "Hola, me gustaría hablar sobre mi negocio.";
-var MSG_WHATSAPP_EN = "Hi, I'd like to talk about my business.";
+var MSG_WHATSAPP    = "Hola Moy, quiero hablar sobre mi negocio.";
+var MSG_WHATSAPP_EN = "Hi Moy, I'd like to talk about my business.";
 
 // 4) Video del intro (hero-desktop.mp4 / hero-mobile.mp4 en images/). false = solo foto.
 var HERO_VIDEO = true;
