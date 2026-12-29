@@ -1142,19 +1142,63 @@ var PROYECTOS = [
   var c = document.createElement('canvas'); c.className = 'snow'; c.setAttribute('aria-hidden', 'true');
   var mark = hero.querySelector('.mark'); hero.insertBefore(c, mark);
   var x = c.getContext('2d'), W, H, flakes = [], on = true, dpr = Math.min(2, window.devicePixelRatio || 1);
-  function size(){ W = hero.clientWidth; H = hero.clientHeight; c.width = W * dpr; c.height = H * dpr; c.style.width = W + 'px'; c.style.height = H + 'px'; x.setTransform(dpr,0,0,dpr,0,0); }
-  function mkF(top){ return { x: Math.random()*W, y: top ? Math.random()*H : -10, r: 0.8 + Math.random()*2.2, v: 0.35 + Math.random()*0.9, w: Math.random()*Math.PI*2, a: 0.35 + Math.random()*0.5 }; }
+  // Acumulación: la nieve que cae se queda abajo y forma una capa que crece poco a poco (y un poquito sobre el botón).
+  var COL = 3, ground = [], gMax, btn = hero.querySelector('.heroFoot .btn'), bb = null, cap = [];
+  function size(){
+    var oldW = W, old = ground.slice();
+    W = hero.clientWidth; H = hero.clientHeight; c.width = W * dpr; c.height = H * dpr; c.style.width = W + 'px'; c.style.height = H + 'px'; x.setTransform(dpr,0,0,dpr,0,0);
+    gMax = W < 700 ? 22 : 34;
+    var n = Math.ceil(W / COL) + 2; ground = new Array(n);
+    for (var i = 0; i < n; i++) ground[i] = old.length ? (old[Math.min(old.length - 1, Math.round(i * (oldW / W)))] || 0) : 0;
+    measureBtn();
+  }
+  function measureBtn(){
+    if (!btn) return; var hr = hero.getBoundingClientRect(), r = btn.getBoundingClientRect();
+    if (!r.width) { bb = null; return; }
+    var nb = { l: r.left - hr.left + 10, r: r.right - hr.left - 10, t: r.top - hr.top + 1 };
+    if (!bb || Math.abs(nb.l - bb.l) > 2 || Math.abs(nb.t - bb.t) > 2) cap = new Array(Math.ceil((nb.r - nb.l) / COL) + 1).fill(0);
+    bb = nb;
+  }
+  function mkF(top){ return { x: Math.random()*W, y: top ? Math.random()*H*0.8 : -10, r: 0.8 + Math.random()*2.2, v: 0.35 + Math.random()*0.9, w: Math.random()*Math.PI*2, a: 0.35 + Math.random()*0.5 }; }
   size(); var N = W < 700 ? 45 : 90; for (var i = 0; i < N; i++) flakes.push(mkF(true));
   window.addEventListener('resize', size);
+  setInterval(measureBtn, 1500);
   if ('IntersectionObserver' in window) new IntersectionObserver(function(e){ on = e[0].isIntersecting; if (on) requestAnimationFrame(tick); }).observe(hero);
+  function add(arr, i, amt, max, taper){
+    for (var k = -6; k <= 6; k++){
+      var j = i + k; if (j < 0 || j >= arr.length) continue;
+      var m = taper ? max * Math.pow(Math.sin(Math.PI * (j + 0.5) / arr.length), 0.6) : max;
+      arr[j] = Math.min(m, arr[j] + amt * Math.exp(-k * k / 12) * 0.5);
+    }
+  }
+  function smooth(arr){ for (var i = 1; i < arr.length - 1; i++) arr[i] = arr[i] * 0.8 + (arr[i-1] + arr[i+1]) * 0.1; }
+  var frame = 0;
+  function drawPile(arr, x0, baseY, flip){
+    x.beginPath(); x.moveTo(x0, baseY);
+    for (var i = 0; i < arr.length; i++) x.lineTo(x0 + i * COL, baseY - arr[i]);
+    x.lineTo(x0 + (arr.length - 1) * COL, baseY); x.closePath(); x.fill();
+  }
   function tick(){
     if (!on || document.hidden) return;
     x.clearRect(0,0,W,H);
     for (var i = 0; i < flakes.length; i++){
       var f = flakes[i]; f.y += f.v; f.w += 0.01; f.x += Math.sin(f.w) * 0.35;
+      var gi = Math.round(f.x / COL);
+      // ¿cayó sobre el botón?
+      if (bb && f.x > bb.l && f.x < bb.r){
+        var ci = Math.round((f.x - bb.l) / COL), ch = cap[ci] || 0;
+        if (f.y >= bb.t - ch && f.y <= bb.t - ch + 4){ add(cap, ci, f.r * 1.2, 7, true); flakes[i] = mkF(false); continue; }
+      }
+      if (gi >= 0 && gi < ground.length && f.y >= H - ground[gi]){
+        add(ground, gi, f.r * 2.2, gMax); flakes[i] = mkF(false); continue;
+      }
       if (f.y > H + 10) flakes[i] = f = mkF(false);
       x.globalAlpha = f.a; x.fillStyle = '#FFFFFF'; x.beginPath(); x.arc(f.x, f.y, f.r, 0, 6.283); x.fill();
     }
+    if (++frame % 3 === 0){ smooth(ground); smooth(ground); if (cap.length) smooth(cap); }
+    x.globalAlpha = 0.95; x.fillStyle = '#F5F5F3';
+    drawPile(ground, 0, H + 1);
+    if (bb && cap.length) drawPile(cap, bb.l, bb.t + 1);
     requestAnimationFrame(tick);
   }
   document.addEventListener('visibilitychange', function(){ if (!document.hidden && on) requestAnimationFrame(tick); });
