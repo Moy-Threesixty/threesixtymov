@@ -174,6 +174,7 @@ h2.big{margin:0;font-weight:500;font-size:clamp(40px,6vw,88px);line-height:.95;l
 .lbTrack::-webkit-scrollbar{display:none}
 .lbSlide{flex:0 0 100%;height:100%;scroll-snap-align:center;scroll-snap-stop:always;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:calc(72px + env(safe-area-inset-top)) 12px calc(24px + env(safe-area-inset-bottom));box-sizing:border-box}
 .lbSlide img{display:block;max-width:100%;max-height:100%;min-height:0;object-fit:contain;border-radius:12px}
+.lbSlide video{display:block;max-width:100%;max-height:100%;min-height:0;border-radius:12px;background:#000}
 .lbCap{font-size:13px;color:#BDBAB3;text-align:center;font-family:'Geist Mono',monospace}
 .lbNav{position:absolute;top:50%;transform:translateY(-50%);z-index:2;background:rgba(255,255,255,.1);color:#EFEDE8;border:0;border-radius:999px;width:52px;height:52px;font-size:22px;cursor:pointer;display:none}
 .lbPrev{left:20px}.lbNext{right:20px}
@@ -226,6 +227,7 @@ figcaption span{font-size:14px;color:var(--muted)}
 /* Carpeta Web: resumen del proyecto antes de las capturas */
 .sites{display:flex;flex-direction:column}
 .sites .siteItems{margin-bottom:64px}
+.siteVid{position:relative;cursor:zoom-in}.siteVid video{width:100%;height:100%;object-fit:cover;display:block}.siteVid .vidTag{position:absolute;left:12px;bottom:12px;font-size:11px;letter-spacing:.06em;color:#fff;background:rgba(0,0,0,.55);padding:5px 9px;border-radius:999px}
 .sites .siteItems:last-child{margin-bottom:0}
 .siteBox{background:var(--card);border-radius:24px;padding:clamp(22px,3.5vw,48px);margin-bottom:28px;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:start}
 .siteBox h3{font-size:clamp(26px,3vw,38px);font-weight:500;letter-spacing:-.02em;margin:8px 0 12px}
@@ -714,6 +716,29 @@ var PROYECTOS = [
           { file: "tts-05.jpg" },
           { file: "tts-06.jpg" }
         ] },
+      { name: "Letty's · Menú digital", url: "https://lettysmexicancocina.github.io/menu/", label: "Menú digital",
+        where: "Humble, TX · Diciembre 2026", whereEn: "Humble, TX · December 2026",
+        intro: "Menú digital para un restaurante mexicano de mesa. Se abre desde el celular (o un QR en la mesa) y lleva de ver el platillo a reservar.",
+        introEn: "A digital menu for a sit-down Mexican restaurant. It opens on the phone (or from a QR at the table) and goes from seeing the dish to booking a table.",
+        points: [
+          "Menú por categorías en pestañas: entradas, sopas y ensaladas, mariscos, bar y más.",
+          "Foto de cada platillo con un toque, sin salir de la lista.",
+          "Ficha del platillo con precio, descripción y botón para reservar.",
+          "Bilingüe: español e inglés con un toque.",
+          "Botón de reservar siempre a la mano mientras el cliente navega."
+        ],
+        pointsEn: [
+          "Menu by category in tabs: starters, soups & salads, seafood, bar and more.",
+          "A photo of every dish in one tap, without leaving the list.",
+          "Dish card with price, description and a reserve button.",
+          "Bilingual: Spanish and English in one tap.",
+          "The reserve button stays within reach while the guest browses."
+        ],
+        items: [
+          { video: "lm-reel.mp4", file: "lm-reel.jpg" },
+          { file: "lm-01.jpg" }, { file: "lm-02.jpg" }, { file: "lm-03.jpg" },
+          { file: "lm-04.jpg" }, { file: "lm-05.jpg" }, { file: "lm-06.jpg" }, { file: "lm-07.jpg" }
+        ] },
       { name: "Yummy Tummy Bakery", url: "https://yummytummybakery.com", label: "yummytummybakery.com",
         where: "Humble y New Caney, TX · Diciembre 2026", whereEn: "Humble & New Caney, TX · December 2026",
         intro: "Web y catálogo para una panadería con dos sucursales. Bilingüe, pensada para antojar desde el celular y llevar directo a pedir.",
@@ -943,6 +968,7 @@ var PROYECTOS = [
           '<a class="siteGo" href="' + st.url + '" target="_blank" rel="noopener">' + esc(L('VISITAR ', 'VISIT ') + st.label.toUpperCase()) + ' →</a></div>' +
           '<ul>' + pts.map(function(x){ return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div>' +
           '<div class="items siteItems" data-site="' + k + '">' + ph.map(function(it){
+            if (it.video) return '<figure' + (it._w ? ' class="wide"' : '') + '><div class="mat"><div class="frame siteVid"><video muted loop playsinline autoplay preload="metadata" poster="images/proyectos/' + c.id + '/' + it.file + V + '" src="images/proyectos/' + c.id + '/' + it.video + V + '" aria-label="' + esc(st.name) + '"></video><span class="mono vidTag">▶ VIDEO</span></div></div></figure>';
             return '<figure' + (it._w ? ' class="wide"' : '') + '><div class="mat"><div class="frame"><div class="pic" role="img" aria-label="' + esc(st.name) + '" style=\'background-image:url("images/proyectos/' + c.id + '/' + it.file + V + '")\'></div></div></div></figure>';
           }).join('') + '</div>';
       }).join('');
@@ -985,13 +1011,15 @@ var PROYECTOS = [
     lbTrack.innerHTML = list.map(function(it){
       var b = clean(it.brand), pr = clean(it.project), w = clean(lang === 'en' && it.whenEn ? it.whenEn : it.when);
       var t = [w, b, pr].filter(Boolean).join(' · ');
-      return '<div class="lbSlide"><img src="images/proyectos/' + c.id + '/' + it.file + V + '" alt="' + esc(c.name) + '" decoding="async">' + (t ? '<div class="lbCap">' + esc(t) + '</div>' : '') + '</div>';
+      var media = it.video ? '<video controls playsinline preload="metadata" poster="images/proyectos/' + c.id + '/' + it.file + V + '" src="images/proyectos/' + c.id + '/' + it.video + V + '"></video>' : '<img src="images/proyectos/' + c.id + '/' + it.file + V + '" alt="' + esc(c.name) + '" decoding="async">';
+      return '<div class="lbSlide">' + media + (t ? '<div class="lbCap">' + esc(t) + '</div>' : '') + '</div>';
     }).join('');
     lb.classList.add('on'); lb.setAttribute('aria-hidden', 'false'); document.body.style.overflow = 'hidden';
     lbTrack.scrollLeft = i * lbTrack.clientWidth; lbUpd();
     document.getElementById('lbX').focus({ preventScroll: true });
   }
   function closeLb(){
+    lbTrack.querySelectorAll('video').forEach(function(v){ v.pause(); });
     lb.classList.remove('on'); lb.setAttribute('aria-hidden', 'true'); document.body.style.overflow = '';
     if (lbLast && lbLast.focus) lbLast.focus({ preventScroll: true });
   }
@@ -1010,6 +1038,7 @@ var PROYECTOS = [
 
   function closeCat(){
     items.querySelectorAll('video').forEach(function(v){ v.pause(); });
+    document.querySelectorAll('#siteBox video').forEach(function(v){ v.pause(); });
     itemView.hidden = true; catView.hidden = false;
     document.body.classList.remove('in-folder'); floatBack.hidden = true; openC = null;
     cats.querySelectorAll('.cat').forEach(function(x){ x.classList.remove('color'); });
@@ -1020,7 +1049,7 @@ var PROYECTOS = [
   floatBack.addEventListener('click', closeCat);
   // Los links del menú a otras secciones cierran la galería primero
   document.querySelectorAll('a[href="#caso"],a[href="#servicios"],a[href="#contacto"]').forEach(function(a){
-    a.addEventListener('click', function(){ if (document.body.classList.contains('in-folder')) { items.querySelectorAll('video').forEach(function(v){ v.pause(); }); itemView.hidden = true; catView.hidden = false; document.body.classList.remove('in-folder'); floatBack.hidden = true; } });
+    a.addEventListener('click', function(){ if (document.body.classList.contains('in-folder')) { items.querySelectorAll('video').forEach(function(v){ v.pause(); }); document.querySelectorAll('#siteBox video').forEach(function(v){ v.pause(); }); itemView.hidden = true; catView.hidden = false; document.body.classList.remove('in-folder'); floatBack.hidden = true; } });
   });
 
   // Servicios: un rectángulo abierto a la vez
