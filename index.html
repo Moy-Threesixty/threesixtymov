@@ -93,6 +93,8 @@ h2.big{margin:0;font-weight:500;font-size:clamp(40px,6vw,88px);line-height:.95;l
 .snd360.on i b:nth-child(2){animation-delay:-.2s}.snd360.on i b:nth-child(3){animation-delay:-.38s}
 @keyframes eq360{from{height:4px}to{height:14px}}
 .hero:not(.intro) .skip360,.hero:not(.intro) .snd360{display:none}
+.hero:not(.intro) .skip360.play360{display:inline-flex;align-items:center;left:50%;right:auto;transform:translateX(-50%);top:64%;bottom:auto;white-space:nowrap}
+.hero.intro .play360{display:none}
 
 /* ===== Temporada navideña (1 dic – 6 ene): nieve en la portada y gorrito sobre la "t" ===== */
 .mark .hatT{position:relative;color:inherit;display:inline-block}
@@ -846,7 +848,16 @@ var PROYECTOS = [
   var v = vertical ? 'mobile' : 'desktop';
   var heroEl = document.querySelector('.hero'); heroEl.classList.add('v360');
   document.getElementById('heroPoster').src = 'images/hero360-' + v + '.jpg' + V;
-  if (HERO_VIDEO && !still) {
+  // Si el equipo tiene "Reducir movimiento" o no deja reproducir solo, se muestra la imagen con un botón para ver el intro.
+  function showPlay(){
+    if (document.querySelector('.play360')) return;
+    var pb = document.createElement('button');
+    pb.type = 'button'; pb.className = 'skip360 play360'; pb.textContent = L('▶ Ver intro', '▶ Watch intro');
+    pb.addEventListener('click', function(){ startIntro(true); });
+    heroEl.appendChild(pb);
+  }
+  function startIntro(byTap){
+    document.querySelectorAll('.skip360,.snd360').forEach(function(b){ b.remove(); });
     document.getElementById('heroMedia').innerHTML =
       '<video src="images/hero360-' + v + '.mp4?v=20261226b' + '" poster="images/hero360-' + v + '.jpg' + V + '" autoplay muted playsinline preload="auto" aria-hidden="true"></video>';
     // Intro: mientras corre, el logo, la frase y el botón esperan; al terminar aparecen y se quedan fijos.
@@ -883,7 +894,7 @@ var PROYECTOS = [
     vid.muted = true; vid.defaultMuted = true;
     vid.addEventListener('ended', endIntro); vid.addEventListener('error', endIntro);
     // Si el teléfono no deja reproducir (ahorro de batería) o la red es lenta, se muestra el logo de una vez
-    setTimeout(function(){ if (vid.currentTime < .1) { finalFrame(); endIntro(); } }, 5000);
+    setTimeout(function(){ if (vid.currentTime < .1) { finalFrame(); endIntro(); showPlay(); } }, byTap ? 9000 : 5000);
     function tryPlay(){ if (vid.ended) return; var p = vid.play(); if (p && p.catch) p.catch(function(){}); }
     vid.addEventListener('canplay', tryPlay, { once: true });
     tryPlay();
@@ -897,6 +908,7 @@ var PROYECTOS = [
       }, { threshold: [0, 0.5, 1] }).observe(document.querySelector('.hero'));
     }
   }
+  if (HERO_VIDEO) { if (!still) startIntro(false); else showPlay(); }
 
   // Reel del caso: images/caso/taco-reel.mp4 (vertical). Se reproduce en silencio y en loop cuando está a la vista.
   var reel = document.getElementById('reel');
