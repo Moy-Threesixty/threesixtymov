@@ -229,6 +229,7 @@ figcaption span{font-size:14px;color:var(--muted)}
 /* Carpeta Web: resumen del proyecto antes de las capturas */
 .sites{display:flex;flex-direction:column}
 .sites .siteItems{margin-bottom:64px}
+.capIg{color:inherit;text-decoration:none;border-bottom:1px solid currentColor}.capIg:hover{opacity:.7}
 .siteVid{position:relative;cursor:zoom-in}.siteVid video{width:100%;height:100%;object-fit:cover;display:block}.siteVid .vidTag{position:absolute;left:12px;bottom:12px;font-size:11px;letter-spacing:.06em;color:#fff;background:rgba(0,0,0,.55);padding:5px 9px;border-radius:999px}
 .sites .siteItems:last-child{margin-bottom:0}
 .siteBox{background:var(--card);border-radius:24px;padding:clamp(22px,3.5vw,48px);margin-bottom:28px;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:start}
@@ -741,6 +742,29 @@ var PROYECTOS = [
           { file: "lm-01.jpg" }, { file: "lm-02.jpg" }, { file: "lm-03.jpg" },
           { file: "lm-04.jpg" }, { file: "lm-05.jpg" }, { file: "lm-06.jpg" }, { file: "lm-07.jpg" }
         ] },
+      { name: "Rommel Rosales", url: "https://rommelrosales.art/", label: "rommelrosales.art",
+        where: "Panamá · Diciembre 2026", whereEn: "Panama · December 2026",
+        intro: "Web de portafolio para Rommel Rosales, fotógrafo y filmmaker panameño. Su trabajo es imagen, así que la web abre con video y deja que las fotos hablen.",
+        introEn: "A portfolio site for Rommel Rosales, a Panamanian photographer and filmmaker. His work is image, so the site opens with video and lets the photos speak.",
+        points: [
+          "Portada con video de intro y botón para verlo con sonido.",
+          "Sección \"Sobre mí\": su historia y sus logros (Panorama de las Américas, Premio Carlos Endara 2021).",
+          "Galería conectada a su Instagram @rommel_art.",
+          "Cierre \"Cuéntame tu proyecto\" con botón para escribirle directo.",
+          "Se ve bien en celular y en computadora."
+        ],
+        pointsEn: [
+          "Home with an intro video and a button to watch it with sound.",
+          "About section: his story and credentials (Panorama de las Américas, Carlos Endara Award 2021).",
+          "Gallery connected to his Instagram @rommel_art.",
+          "A \"Tell me about your project\" close with a button to message him directly.",
+          "Looks right on phone and desktop."
+        ],
+        items: [
+          { video: "rr-reel.mp4", file: "rr-reel.jpg" },
+          { file: "rr-01.jpg" }, { file: "rr-02.jpg" }, { file: "rr-03.jpg" }, { file: "rr-04.jpg" },
+          { file: "rr-05.jpg" }, { file: "rr-06.jpg" }, { file: "rr-07.jpg" }
+        ] },
       { name: "Yummy Tummy Bakery", url: "https://yummytummybakery.com", label: "yummytummybakery.com",
         where: "Humble y New Caney, TX · Diciembre 2026", whereEn: "Humble & New Caney, TX · December 2026",
         intro: "Web y catálogo para una panadería con dos sucursales. Bilingüe, pensada para antojar desde el celular y llevar directo a pedir.",
@@ -797,6 +821,7 @@ var PROYECTOS = [
     ],
     items: [] },
   { id: "motion", name: "Motion", unit: "videos", tone: ["#2F2F2C","#8C8C86"], items: [
+    { video: "06.mp4", file: "06.jpg", brand: "Rommel Rosales", ig: "rommel_art", project: "Intro · Instagram" },
     { video: "05.mp4", file: "05.jpg", project: "Reel · Terraza" },
     { video: "01.mp4", file: "01.jpg", project: "Reel · Broker" },
     { video: "02.mp4", file: "02.jpg", project: "Reel · Broker" },
@@ -966,7 +991,7 @@ var PROYECTOS = [
     function cap(it){
       var w = clean(lang === 'en' && it.whenEn ? it.whenEn : it.when), b = clean(it.brand), pr = clean(it.project);
       if (!w && !b && !pr) return '';
-      return '<figcaption>' + (w ? '<span class="mono">' + esc(w) + '</span>' : '') + (b ? '<b>' + esc(b) + '</b>' : '') + (pr ? '<span>' + esc(pr) + '</span>' : '') + '</figcaption>';
+      return '<figcaption>' + (w ? '<span class="mono">' + esc(w) + '</span>' : '') + (b ? (it.ig ? '<b><a class="capIg" href="https://www.instagram.com/' + esc(it.ig) + '/" target="_blank" rel="noopener">' + esc(b) + ' · @' + esc(it.ig) + ' ↗</a></b>' : '<b>' + esc(b) + '</b>') : '') + (pr ? '<span>' + esc(pr) + '</span>' : '') + '</figcaption>';
     }
     // Carpeta Web: por cada web, su resumen + botón para visitarla + sus capturas
     var sb = document.getElementById('siteBox');
